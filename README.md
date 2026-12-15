@@ -89,10 +89,10 @@ HOUSEHOLD_WORKERS=2 PORT=8010 uv run uk-budget-api                  # a local AP
 NEXT_PUBLIC_HOUSEHOLD_API_URL=http://localhost:8010/api/household-impact bun run dev
 ```
 
-Custom households on a deployed page use the Modal app `uk-milburn-household` (at most 10 workers; see the docstring of `src/uk_budget_data/modal_household.py`). It keeps 2 Household workers and 1 Web container warm (about £2–3 a day), and the Milburn image sets `HOUSEHOLD_FAST_RUNS=1` (lazy parameter trees, one shared baseline per household). The tab sends the run chosen in the header to `/api/milburn-household` (`{"household": …, "runs": ["<run id>"]}`), and again when another run is chosen; a run it does not cover is refused (422) with the reason. A request with no `runs` gets the four runs the tab showed before, by their old keys. Deploy from a clean checkout of pushed `main` (Modal uploads `src/uk_budget_data` from disk), and redeploy after any change to the household code:
+Custom households on a deployed page use the Modal app `uk-milburn-household` (at most 10 workers; see the docstring of `src/uk_budget_data/modal_household.py`). It keeps no container warm (warm workers cost about £1 a day each and were turned off on 15 December 2026 after a week with no requests), and the Milburn image sets `HOUSEHOLD_FAST_RUNS=1` (lazy parameter trees, one shared baseline per household). The tab sends the run chosen in the header to `/api/milburn-household` (`{"household": …, "runs": ["<run id>"]}`), and again when another run is chosen; a run it does not cover is refused (422) with the reason. A request with no `runs` gets the four runs the tab showed before, by their old keys. Deploy from a clean checkout of pushed `main` (Modal uploads `src/uk_budget_data` from disk), and redeploy after any change to the household code:
 
 ```bash
-env -u HUGGING_FACE_TOKEN HOUSEHOLD_MODAL_APP=uk-milburn-household HOUSEHOLD_MODAL_MIN_CONTAINERS=2 uv run --with modal modal deploy src/uk_budget_data/modal_household.py
+env -u HUGGING_FACE_TOKEN HOUSEHOLD_MODAL_APP=uk-milburn-household uv run --with modal modal deploy src/uk_budget_data/modal_household.py
 uv run --with modal modal app stop -y uk-milburn-household          # stop it
 ```
 

@@ -44,13 +44,14 @@ tab covers for 2029-30 (``milburn_household.covered_run_ids``). No Hugging
 Face token: each household is built from the answers. The tab sends one
 request for the run chosen in the header (``/api/milburn-household`` with
 ``runs``); its simulations go out in ``GROUPS`` batches, one in the Web container
-(``WEB_BATCH``), with the speed-ups ``FAST_RUNS`` turns on. Keep as many
-``Household`` containers warm as there are batches beyond the Web's (two),
-or a batch waits on a cold one (approved by Vahid, 18 November 2026: up to
-two, about £1 a day each):
+(``WEB_BATCH``), with the speed-ups ``FAST_RUNS`` turns on. It keeps no
+container warm: two warm ``Household`` workers (approved 18 November 2026,
+about £1 a day each) were turned off on 15 December 2026 after a week with
+no requests, so the first request after a quiet spell starts cold (a minute
+or two; the page retries). For a launch, deploy with
+``HOUSEHOLD_MODAL_MIN_CONTAINERS=2`` again (one per batch beyond the Web's):
 
     env -u HUGGING_FACE_TOKEN HOUSEHOLD_MODAL_APP=uk-milburn-household \
-        HOUSEHOLD_MODAL_MIN_CONTAINERS=2 \
         uv run --with modal modal deploy src/uk_budget_data/modal_household.py
     uv run --with modal modal app stop -y uk-milburn-household   # when done
 
